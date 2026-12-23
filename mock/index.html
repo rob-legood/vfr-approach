@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Goderich arrival mock</title>
+<meta name="claude:search" content="Mock-up of a VFR arrival planner for flying from Kitchener (CYKF) to Goderich (CYGD). Shows the expected runway, a to-scale circuit map with numbered legs, a route map, a runway comparison table and radio calls. Buttons switch between four runway ends. A preflight planning screen on street map tiles.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15181d);--ink:light-dark(#171b22,#eef0f3);--soft:light-dark(#525a66,#b3bac5);--line:light-dark(#cfd4da,#3b424d);--mag:light-dark(#a80f66,#ff86c4);--warn:light-dark(#ffe9a8,#4d3d08);--pale:light-dark(#f7e6ef,#3a1f2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 B612,Verdana,sans-serif;overflow-x:clip}
+.band{padding:24px max(16px,calc(50vw - 620px))}
+h1,h2,p,ol{margin:0}h1{font-size:clamp(28px,4.5vw,42px);line-height:1.1}h2{font-size:22px;margin-bottom:12px}
+.note{background:var(--warn);padding-block:10px;font-size:14px}
+.top{background:#33373d;color:#fff;display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 36px;align-items:center}
+.num{font-size:clamp(84px,15vw,150px);font-weight:700;line-height:1;padding:0 .18em;border-inline:5px solid #fff}
+.top p{margin-top:8px}.figs{display:flex;flex-wrap:wrap;gap:10px 32px;margin-top:16px}.figs b{display:block;font-size:26px;line-height:1.2}.figs span{font-size:14px;color:#d5d9df}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+button{font:inherit;min-height:44px;padding:6px 16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:var(--bg);font-weight:700}:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+svg{display:block;width:100%;height:auto;background:#eee;border:1px solid var(--line)}
+.cap{font-size:13px;color:var(--soft);margin-top:6px}
+#bad{background:var(--warn);padding:10px 14px;margin-bottom:14px}
+#steps{list-style:none;padding:0}#steps li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+#steps i{font-style:normal;font-weight:700;width:30px;height:30px;border-radius:50%;background:var(--mag);color:var(--bg);display:grid;place-items:center}
+#steps b{display:block}#steps em{font-style:normal;color:var(--soft);font-size:14px;display:block}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12px 10px 0;border-top:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--soft)}tr.on td{background:var(--pale);font-weight:700}
+dl{margin:0}dt{font-weight:700;margin-top:12px}dd{margin:2px 0 0}
+label{display:block;font-size:14px;margin-bottom:12px;color:var(--soft)}input{display:block;font:inherit;width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);opacity:1}
+.foot{background:#33373d;color:#fff}a{color:inherit}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em}}
+</style></head><body>
+<div class="band note"><b>Mock-up, not for flight.</b> Uses the real wind reports saved on 23 Dec 2026 at 20:04Z. The weather that day was not VFR: Kitchener reported 4 miles in light rain and mist, overcast 400 ft, at 19:00Z.</div>
+<header class="band top"><div class="num">14</div><div><h1>Expect runway 14 at Goderich</h1>
+<p>Observed wind and the forecast at your ETA both favour it. No other paved runway end meets your limits.</p>
+<div class="figs" id="figs"></div></div></header>
+<div class="band note"><b>Circuit direction and height are unverified.</b> Left-hand, 1,000 ft above the field is assumed. Confirm in the Canada Flight Supplement.</div>
+<main>
+<section class="band"><h2>Circuit</h2><div class="pick" id="pick"><span>Windsock disagrees? Show runway</span></div><div id="bad" hidden></div>
+<div class="two"><div><svg id="circ" role="img" aria-label="To-scale map of the circuit"></svg><p class="cap">North up. Runways drawn to length. Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p></div>
+<div><ol id="steps"></ol><p class="cap">Headings are magnetic with no wind correction. Altitudes are ft ASL, rounded.</p></div></div></section>
+<section class="band"><h2>Route from Kitchener</h2><svg id="route" role="img" aria-label="Route map from CYKF to CYGD"></svg><p class="cap">61 NM at 105 kt true airspeed. Wind near 4,500 ft is 195° true at 39 kt, giving about 99 kt groundspeed and 37 minutes. Map © OpenStreetMap contributors.</p></section>
+<section class="band"><h2>Every runway end, with the observed wind</h2><table class="stack"><thead><tr><th>Runway</th><th>Headwind</th><th>Crosswind (gust)</th><th>Surface</th><th>Result</th></tr></thead><tbody id="tb"></tbody></table></section>
+<section class="band two"><div><h2>Radio calls on 122.7</h2><dl id="radio"></dl><p class="cap">Call sign is a sample. The 5 NM reporting area is unverified.</p></div>
+<div><h2>Wind sources</h2><dl><dt>Observed at the field (CWGD), 19:00Z</dt><dd>140° true, 14 kt gusting 20. 64 minutes old. Cloud, visibility and altimeter not reported.</dd><dt>Environment Canada, same station, 20:01Z</dt><dd>150° true, 11 kt gusting 21. 3 minutes old.</dd><dt>Forecast at ETA 21:00Z, Canadian 2.5 km model</dt><dd>150° true, 17 kt gusting 25.</dd><dt>London (CYXU), 50 NM away, context only</dt><dd>160° true, 18 kt gusting 28 at 19:00Z.</dd></dl></div></section>
+<section class="band"><h2>Inputs</h2><div class="two" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px"><label>Departure time (local)<input id="dep" disabled value="15:23"></label><label>Cruise altitude (ft ASL)<input id="alt" disabled value="4,500"></label><label>Wind override<input id="ovr" disabled value="Off, using live wind"></label></div><p class="cap">Fixed in this mock; editable in the app.</p></section>
+</main>
+<footer class="band foot"><b>Check the CFS, NOTAMs and a full weather briefing.</b> The windsock and the traffic on frequency decide the runway.</footer>
+<script>{
+const $=i=>document.getElementById(i),R=Math.PI/180,VAR=8.66,LA0=43.7669,LO0=-81.7106;
+// Runway geometry: OpenStreetMap; magnetic headings as published
+const S={A:{a:[43.7721936,-81.7184592],b:[43.763718,-81.7034354],w:100,n:['14','32'],len:'5,034 ft asphalt'},B:{a:[43.76396,-81.7142701],b:[43.7639154,-81.7030075],w:50,n:['10','28'],len:'3,002 ft asphalt'},C:{a:[43.7632757,-81.7157832],b:[43.7678024,-81.7106624],w:80,n:['05','23'],len:'1,871 ft turf'}};
+const E={14:['A',137],32:['A',317],10:['B',99],28:['B',279]},side={14:'southwest',32:'northeast',10:'south',28:'north'},word={14:'one four',32:'three two',10:'one zero',28:'two eight'};
+const wind={d:140,s:14,g:20};
+const f3=x=>String(Math.round(((x%360)+360)%360)||360).padStart(3,'0');
+const ev=m=>{const a=(wind.d-(m-VAR))*R;return{h:wind.s*Math.cos(a),x:Math.abs(wind.s*Math.sin(a)),xg:Math.abs(wind.g*Math.sin(a))}};
+const why=m=>{const e=ev(m);return e.h<0?`tailwind ${Math.round(-e.h)} kt, limit 0`:e.xg>15?`gust crosswind ${e.xg.toFixed(1)} kt, limit 15`:''};
+const nm=(la,lo)=>[(lo-LO0)*60*Math.cos(LA0*R),(la-LA0)*60],ll=p=>[LA0+p[1]/60,LO0+p[0]/(60*Math.cos(LA0*R))];
+const add=(p,q,k)=>[p[0]+q[0]*k,p[1]+q[1]*k],mid=(p,q,k=.5)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k];
+const trk=(p,q)=>Math.atan2(q[0]-p[0],q[1]-p[1])/R+VAR;
+const merc=(la,lo,z)=>{const n=256*2**z;return[(lo+180)/360*n,(1-Math.asinh(Math.tan(la*R))/Math.PI)/2*n]};
+function plan(id){const [k,m]=E[id],s=S[k],t=(m-VAR)*R,h=[Math.sin(t),Math.cos(t)],l=[-Math.cos(t),Math.sin(t)],a=nm(...s.a),b=nm(...s.b),c=mid(a,b),half=Math.hypot(b[0]-a[0],b[1]-a[1])/2;
+ const at=(x,y)=>add(add(c,h,x),l,y),far=nm(43.4608,-80.3786);
+ const inn=[9*Math.sin(107.1*R),9*Math.cos(107.1*R)],al=(inn[0]-c[0])*l[0]+(inn[1]-c[1])*l[1],round=al>0,sg=((inn[0]-c[0])*h[0]+(inn[1]-c[1])*h[1])>0?1:-1;
+ const D=at(0,-2.5),P=at(5*sg,-2.5),b1=-(half+.75);
+ return{m,round,sg,far,inn,P,D,at,path:[far,inn,...(round?[P]:[]),D,at(0,.9),at(b1,.9),at(b1,0),at(-half,0)],b1,half,prev:round?P:inn}}
+function map(svg,z,box,id,big){const p=plan(id),[x0,y0]=merc(box[0],box[1],z),[x1,y1]=merc(box[2],box[3],z),W=x1-x0,H=y1-y0,u=W/(svg.clientWidth||700),q=v=>{const m=merc(...ll(v),z);return[m[0]-x0,m[1]-y0]},pt=v=>q(v).map(n=>n.toFixed(1)).join();
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);let lab="",o='<g opacity=".6">';
+ for(let x=Math.floor(x0/256);x<=x1/256;x++)for(let y=Math.floor(y0/256);y<=y1/256;y++)o+=`<image href="tiles/${z}-${x}-${y}.png" x="${x*256-x0}" y="${y*256-y0}" width="256.5" height="256.5"/>`;
+ o+='</g>';const ppn=q([1,0])[0]-q([0,0])[0];
+ const T=(v,s,dx=0,dy=0,an='middle',c='#171b22')=>{const[a,b]=q(v);return`<text x="${a+dx*u}" y="${b+dy*u}" text-anchor="${an}" font-size="${14*u}" font-weight="700" fill="${c}" stroke="#fff" stroke-width="${4*u}" paint-order="stroke" font-family="B612,Verdana,sans-serif">${s}</text>`};
+ for(const k in S){const s=S[k],a=nm(...s.a),b=nm(...s.b);o+=`<path d="M${pt(a)}L${pt(b)}" stroke="${k=='C'?'#5d7f3d':'#22262c'}" stroke-width="${Math.max(s.w/6076*ppn,(big?6:3)*u)}"/>`;
+  if(big&&k!='C'){const d=Math.hypot(b[0]-a[0],b[1]-a[1]),e=[(b[0]-a[0])/d,(b[1]-a[1])/d];lab+=T(a,s.n[0],k=="A"?-4:-16,k=="A"?-12:20)+T(b,s.n[1],k=="A"?-14:20,k=="A"?24:-10)}}
+ const M='#a80f66';o+=`<polyline points="${p.path.map(pt).join(' ')}" fill="none" stroke="#fff" stroke-width="${7*u}" stroke-linejoin="round"/><polyline points="${p.path.map(pt).join(' ')}" fill="none" stroke="${M}" stroke-width="${3.5*u}" stroke-linejoin="round"/>`;
+ const arr=(a,b,k)=>{const[x,y]=q(mid(a,b,k)),g=Math.atan2(b[0]-a[0],b[1]-a[1])/R;return`<path transform="translate(${x} ${y}) rotate(${g}) scale(${u})" d="M0-10L8 7L0 3L-8 7Z" fill="${M}" stroke="#fff" stroke-width="1.5"/>`};
+ if(big){const A=p.at,N=[[add(p.D,[(p.prev[0]-p.D[0])/Math.hypot(p.prev[0]-p.D[0],p.prev[1]-p.D[1]),(p.prev[1]-p.D[1])/Math.hypot(p.prev[0]-p.D[0],p.prev[1]-p.D[1])],1.1)],[p.D],[A(0,-1)],[A(0,.9)],[A(p.b1,.45)],[A(-p.half-.42,0)]];
+  o+=arr(p.D,A(0,.9),.22)+arr(A(0,.9),A(p.b1,.9),.55)+arr(p.prev,p.D,p.round?.9:.93);
+  N.forEach(([v],i)=>{const[x,y]=q(v);o+=`<circle cx="${x}" cy="${y}" r="${13*u}" fill="${M}" stroke="#fff" stroke-width="${2*u}"/><text x="${x}" y="${y+5*u}" text-anchor="middle" font-size="${15*u}" font-weight="700" fill="#fff" font-family="B612,Verdana,sans-serif">${i+1}</text>`});
+  // wind arrow, blowing downwind
+  o+=`<g transform="translate(${70*u} ${70*u})"><circle r="${52*u}" fill="#fff" opacity=".93"/><g transform="rotate(${wind.d+180}) scale(${u})"><path d="M0 34V-20" stroke="#0b5cad" stroke-width="7"/><path d="M0-38L15-14H-15Z" fill="#0b5cad"/></g></g><text x="${70*u}" y="${142*u}" text-anchor="middle" font-size="${14*u}" font-weight="700" fill="#0b5cad" stroke="#fff" stroke-width="${4*u}" paint-order="stroke" font-family="B612,Verdana,sans-serif">140° 14G20</text>`;
+ }else{o+=arr(p.far,p.inn,.5);const[x,y]=q(p.far);o+=`<circle cx="${x}" cy="${y}" r="${6*u}" fill="#22262c"/>`+T(p.far,'CYKF',0,24)+T([0,0],'CYGD',-30,-16);if(p.round)o+=arr(p.inn,p.P,.6);o+=T(mid(p.far,p.inn),`${f3(trk(p.far,[0,0]))}° M, 4,500 ft`,0,-16)}
+ const n=big?1:10,L=ppn*n;o+=`<g transform="translate(${W-L-14*u} ${H-16*u})"><path d="M0-6V0H${L}V-6" fill="none" stroke="#171b22" stroke-width="${2.5*u}"/><text x="${L/2}" y="${-7*u}" text-anchor="middle" font-size="${13*u}" fill="#171b22" stroke="#fff" stroke-width="${3*u}" paint-order="stroke" font-family="B612,Verdana,sans-serif">${n} NM</text></g>`;
+ svg.innerHTML=o+lab}
+let cur='14';
+function draw(){map($('circ'),13,[43.8155,-81.795,43.716,-81.627],cur,1);map($('route'),10,[43.93,-81.95,43.39,-80.2],cur,0)}
+function show(id){cur=id;const p=plan(id),m=p.m,sd=side[id],w=why(m);
+ [...$('pick').querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b.dataset.r==id));
+ $('bad').hidden=!w;$('bad').textContent=w?`Runway ${id} is outside your limits with this wind: ${w}. Shown for reference.`:'';
+ const st=[[p.round?`Route around to the ${sd} side`:`Arrive on the ${sd} side`,p.round?`You arrive on the circuit side. Cross the ${p.sg>0?'departure path':'final approach path'} more than 5 NM out, then track ${f3(trk(p.P,p.D))}° at 2,300 ft`:`Already the upwind side. Track ${f3(trk(p.inn,p.D))}° at 2,300 ft`],['Descend, clear of the circuit',`Turn to ${f3(m-90)}°, 2,300 down to 1,700 ft`],['Cross midfield, level',`${f3(m-90)}° at 1,700 ft`],['Turn left, downwind',`${f3(m+180)}° at 1,700 ft`],['Turn left, base',`${f3(m+90)}°, descending`],['Turn left, final',`${f3(m)}°, landing runway ${id}, field elevation 709 ft`]];
+ $('steps').innerHTML=st.map((s,i)=>`<li><i>${i+1}</i><div><b>${s[0]}</b><em>${s[1]}</em></div></li>`).join('');
+ const G='Goderich traffic, Cessna 172 Foxtrot Alpha Bravo Charlie, ',r=word[id];
+ $('radio').innerHTML=[['About 14 NM out, 5 minutes before the area',`one four miles east-southeast, four thousand five hundred, inbound, estimating the field at zero zero, will cross midfield from the ${sd} for left downwind runway ${r}.`],['Joining',`crossing midfield from the ${sd} at one thousand seven hundred, joining left downwind runway ${r}.`],['Downwind',`left downwind runway ${r}, full stop.`],['Final',`final runway ${r}, full stop.`],['Clear',`clear of runway ${r}.`]].map(x=>`<dt>${x[0]}</dt><dd>“${G}${x[1]}”</dd>`).join('');
+ draw()}
+for(const id of['14','32','10','28']){const b=document.createElement('button');b.textContent=id;b.dataset.r=id;b.onclick=()=>show(id);$('pick').append(b)}
+const e=ev(137);$('figs').innerHTML=[[Math.round(e.h)+' kt','headwind'],[`${Math.round(e.x)} kt, ${Math.round(e.xg)} in gusts`,'crosswind'],['64 min','observation age'],['Good','confidence: both winds agree']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+$('tb').innerHTML=['14','10','28','32'].map(id=>{const m=E[id][1],e=ev(m),w=why(m);return`<tr class="${w?'':'on'}"><td data-l="Runway">${id}</td><td data-l="Headwind">${e.h<0?'Tailwind '+Math.round(-e.h):Math.round(e.h)} kt</td><td data-l="Crosswind">${Math.round(e.x)} kt (${Math.round(e.xg)})</td><td data-l="Surface">${S[E[id][0]].len}</td><td data-l="Result">${w?'Rejected: '+w:'Recommended'}</td></tr>`}).join('')+'<tr><td data-l="Runway">05 and 23</td><td data-l="Headwind">Not assessed</td><td data-l="Crosswind">Not assessed</td><td data-l="Surface">1,871 ft turf</td><td data-l="Result">Rejected: not paved, under 2,500 ft</td></tr>';
+show('14');const ro=new ResizeObserver(draw);ro.observe($('circ'));
+}</script></body></html>

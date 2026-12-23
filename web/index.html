@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>VFR arrival planner</title><link rel="icon" href="data:,"></head><body>
+<form id="form" class="band form">
+<label>From<input id="from" list="from-list" autocomplete="off" required></label>
+<label>To<input id="to" list="to-list" autocomplete="off" required></label>
+<label><span id="eta-label">ETA</span><input id="eta" type="datetime-local" required></label>
+<label>Cruise altitude, ft ASL<input id="cruise" type="number" min="500" max="17500" step="100" required></label>
+<button class="go" id="go">Plan arrival</button><datalist id="from-list"></datalist><datalist id="to-list"></datalist></form>
+<div id="status" class="band status" role="status"></div><main id="report" hidden>
+<header class="band top" id="top"></header><div id="warnings"></div>
+<section class="band"><h2>Circuit</h2><div class="pick" id="pick"></div><div class="pick" id="direction"></div><p id="dir-err" class="err" role="alert"></p><div id="shown"></div>
+<div class="two"><div><div id="circuit-map" class="map"></div><p class="cap" id="map-note"></p></div><div><ol id="steps"></ol><p class="cap">Headings are magnetic and runway-aligned, with no wind correction in the circuit. Altitudes are ft ASL, rounded to 100.</p></div></div></section>
+<section class="band"><h2>Route</h2><div id="route-map" class="map wide"></div><p class="cap" id="route-note"></p></section>
+<section class="band"><h2 id="table-title">Every runway end</h2><table class="stack"><thead><tr><th>Runway</th><th>Headwind</th><th>Crosswind (gust)</th><th>Length and surface</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></section>
+<section class="band"><h2>Try a different wind</h2><form id="wind" class="form"><label>From, ° true or VRB<input id="w-dir" autocomplete="off"></label><label>Speed, kt<input id="w-spd" type="number" min="0" max="99"></label><label>Gust, kt (optional)<input id="w-gst" type="number" min="0" max="120"></label><button class="go">Use this wind</button><button type="button" id="w-clear">Back to live wind</button></form><p id="w-err" class="err" role="alert"></p></section>
+<section class="band two"><div><h2 id="radio-title">Suggested radio calls</h2><dl id="radio"></dl><p class="cap" id="radio-note"></p></div><div><h2>Wind and weather sources</h2><dl id="sources"></dl></div></section>
+<section class="band" id="checks"></section></main>
+<footer class="band foot"><b>Check the CFS, NOTAMs and a full weather briefing.</b> The windsock and the traffic on frequency decide the runway.</footer>
+<script type="module" src="./main.ts"></script></body></html>

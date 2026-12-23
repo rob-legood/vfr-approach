@@ -1,0 +1,28 @@
+{
+  "CYGD": {
+    "name": "Goderich",
+    "elevationFt": 709,
+    "observationStation": "CWGD",
+    "contextStations": ["CYKF", "CYXU"],
+    "tafStations": ["CYXU"],
+    "radio": { "frequencyMhz": 122.7, "callName": "Goderich traffic", "areaRadiusNm": 5, "areaTopFt": 3700, "verified": false },
+    "circuitHeightFt": { "aboveAerodrome": 1000, "verified": false },
+    "circuits": {
+      "14": { "direction": "left", "verified": false },
+      "32": { "direction": "left", "verified": false },
+      "10": { "direction": "left", "verified": false },
+      "28": { "direction": "left", "verified": false },
+      "05": { "direction": "left", "verified": false },
+      "23": { "direction": "left", "verified": false }
+    },
+    "geometrySource": "OpenStreetMap, fetched 2026-12-23",
+    "runways": [
+      { "lengthFt": 5034, "widthFt": 100, "surface": "asphalt", "paved": true,
+        "ends": [ { "ident": "14", "headingMagDeg": 137, "threshold": [43.7721936, -81.7184592] }, { "ident": "32", "headingMagDeg": 317, "threshold": [43.763718, -81.7034354] } ] },
+      { "lengthFt": 3002, "widthFt": 50, "surface": "asphalt", "paved": true,
+        "ends": [ { "ident": "10", "headingMagDeg": 99, "threshold": [43.76396, -81.7142701] }, { "ident": "28", "headingMagDeg": 279, "threshold": [43.7639154, -81.7030075] } ] },
+      { "lengthFt": 1871, "widthFt": 80, "surface": "turf", "paved": false, "note": "No winter maintenance",
+        "ends": [ { "ident": "05", "headingMagDeg": 48, "threshold": [43.7632757, -81.7157832] }, { "ident": "23", "headingMagDeg": 228, "threshold": [43.7678024, -81.7106624] } ] }
+    ]
+  }
+}

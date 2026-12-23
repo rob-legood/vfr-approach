@@ -1,0 +1,10 @@
+Goderich Automatic Weather Reporting System , Canada (CWGD) 43-46N 081-43W
+Dec 23, 2026 - 02:00 PM EST / 2026.12.23 1900 UTC
+Wind: from the SE (140 degrees) at 16 MPH (14 KT) gusting to 23 MPH (20 KT):0
+Precipitation last hour: 0.02 inches
+Temperature: 48.7 F (9.3 C)
+Dew Point: 45.5 F (7.5 C)
+Relative Humidity: 88%
+Pressure tendency: 0.01 inches (0.5 hPa) higher than three hours ago
+ob: CWGD 231900Z AUTO 14014G20KT 09/08 RMK AO1 5PAST HR 8044 PK WND 14023/1844 SLP032 P0002 T00930075 50005
+cycle: 19

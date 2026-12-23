@@ -1,0 +1,8 @@
+{
+  "aircraft": { "type": "Cessna 172", "callsign": "Foxtrot Alpha Bravo Charlie", "cruiseTasKt": 105, "descentRateFpm": 500 },
+  "limits": { "maxCrosswindKt": 15, "maxTailwindKt": 0, "maxGustSpreadKt": 10, "pavedOnly": true, "minRunwayLengthFt": 2500 },
+  "selection": { "lightWindUnderKt": 5, "closeCallWithinKt": 3, "staleObservationMinutes": 90 },
+  "circuitDistancesNm": { "downwindOffset": 0.9, "basePastThreshold": 0.75, "descentPointOffset": 2.5, "routeAroundCrossing": 5, "inboundPoint": 9 },
+  "defaults": { "from": "CYKF", "to": "CYGD", "cruiseAltitudeFt": 4500 },
+  "server": { "port": 5310, "weatherCacheSeconds": 120, "forecastCacheSeconds": 600 }
+}
